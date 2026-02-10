@@ -26,6 +26,37 @@ public class RootMotionControlScript : MonoBehaviour
     public float initalMatchTargetsAnimTime = 0.25f;
     public float exitMatchTargetsAnimTime = 0.75f;
 
+    // HW1: Added public members
+    public float animationSpeed = 1.0f;
+    public float rootMovementSpeed = 1.0f;
+    public float rootTurnSpeed = 1.0f;
+    public GameObject buttonObject;
+    
+    void OnAnimatorIK(int layerIndex)
+    {
+        if (anim)
+        {
+            AnimatorStateInfo astate = anim.GetCurrentAnimatorStateInfo(0);
+            if (astate.IsName("ButtonPress"))
+            {
+                float buttonWeight = anim.GetFloat("buttonClose");
+                // Set the look target position, if one has been assigned
+                if (buttonObject != null)
+                {
+                    anim.SetLookAtWeight(buttonWeight);
+                    anim.SetLookAtPosition(buttonObject.transform.position);
+                    anim.SetIKPositionWeight(AvatarIKGoal.RightHand, buttonWeight);
+                    anim.SetIKPosition(AvatarIKGoal.RightHand, buttonObject.transform.position);
+                }
+            }
+            else
+            {
+                // Reset IK weights when not pressing button
+                anim.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
+                anim.SetLookAtWeight(0f);
+            }
+        }
+    }
 
     // classic input system only polls in Update()
     // so must treat input events like discrete button presses as
@@ -142,8 +173,8 @@ public class RootMotionControlScript : MonoBehaviour
                 else
                 {
                     // TODO UNCOMMENT THESE LINES FOR TARGET MATCHING
-                    // Debug.Log("match to button initiated");
-                    // doMatchToButtonPress = true;
+                    Debug.Log("match to button initiated");
+                    doMatchToButtonPress = true;
                 }
 
             }
@@ -151,14 +182,30 @@ public class RootMotionControlScript : MonoBehaviour
 
 
         // TODO HANDLE BUTTON MATCH TARGET HERE
-
-
+        // get info about current animation
+        var animState = anim.GetCurrentAnimatorStateInfo(0);
+        // If the transition to button press has been initiated then we want
+        // to correct the character position to the correct place
+        if ( animState.IsName("MatchToButtonPress") && !anim.IsInTransition(0) && !anim.isMatchingTarget )
+        {
+            if (buttonPressStandingSpot != null)
+            {
+                Debug.Log("Target matching correction started");
+                initalMatchTargetsAnimTime = animState.normalizedTime;
+                var t = buttonPressStandingSpot.transform;
+                anim.MatchTarget(t.position, t.rotation, AvatarTarget.Root,
+                new MatchTargetWeightMask(new Vector3(1f, 0f, 1f), 1f),
+                initalMatchTargetsAnimTime,
+                exitMatchTargetsAnimTime);
+            }  
+        }
 
         anim.SetFloat("velx", _inputTurn);
         anim.SetFloat("vely", _inputForward);
         anim.SetBool("isFalling", !isGrounded);
         anim.SetBool("doButtonPress", doButtonPress);
         anim.SetBool("matchToButtonPress", doMatchToButtonPress);
+        anim.speed = animationSpeed;
 
     }
 
@@ -217,11 +264,23 @@ public class RootMotionControlScript : MonoBehaviour
         //this.transform.position = newRootPosition;
         //this.transform.rotation = newRootRotation;
 
-        rbody.MovePosition(newRootPosition);
-        rbody.MoveRotation(newRootRotation);
+        // rbody.MovePosition(newRootPosition);
+        // rbody.MoveRotation(newRootRotation);
+
+        // HW1: Scaled position and rotation
+        Vector3 scaledPosition = Vector3.LerpUnclamped(
+            this.transform.position,
+            newRootPosition,
+            rootMovementSpeed
+        );
+        Quaternion scaledRotation = Quaternion.LerpUnclamped(
+            this.transform.rotation,
+            newRootRotation,
+            rootTurnSpeed
+        );
+
+        rbody.MovePosition(scaledPosition);
+        rbody.MoveRotation(scaledRotation);
     }
-
-
-
 
 }

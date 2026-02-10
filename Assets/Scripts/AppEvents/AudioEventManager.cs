@@ -13,6 +13,7 @@ public class AudioEventManager : MonoBehaviour
     public AudioClip playerLandsAudio;
     public AudioClip explosionAudio;
     public AudioClip deathAudio;
+    public AudioClip ballCollectAudio;
     public AudioClip bombBounceAudio;
     public AudioClip jumpAudio;
     public AudioClip gruntAudio;
@@ -31,6 +32,8 @@ public class AudioEventManager : MonoBehaviour
     private UnityAction<Vector3> minionJabberEventListener;
 
     private UnityAction<Vector3> explosionEventListener;
+
+    private UnityAction<Vector3> ballCollectEventListener;
 
     private UnityAction<Vector3> bombBounceEventListener;
 
@@ -58,6 +61,8 @@ public class AudioEventManager : MonoBehaviour
         explosionEventListener = new UnityAction<Vector3>(explosionEventHandler);
 
         minionJabberEventListener = new UnityAction<Vector3>(minionJabberEventHandler);
+
+        ballCollectEventListener = new UnityAction<Vector3>(ballCollectEventHandler);
 
         bombBounceEventListener = new UnityAction<Vector3>(bombBounceEventHandler);
 
@@ -92,6 +97,7 @@ public class AudioEventManager : MonoBehaviour
         EventManager.StartListening<MinionLandsEvent, Vector3, float>(minionLandsEventListener);
         EventManager.StartListening<MinionJabberEvent, Vector3>(minionJabberEventListener);
         EventManager.StartListening<ExplosionEvent, Vector3>(explosionEventListener);
+        EventManager.StartListening<BallCollectEvent, Vector3>(ballCollectEventListener);
         EventManager.StartListening<BombBounceEvent, Vector3>(bombBounceEventListener);
         EventManager.StartListening<JumpEvent, Vector3>(jumpEventListener);
         EventManager.StartListening<DeathEvent, GameObject>(deathEventListener);
@@ -110,6 +116,7 @@ public class AudioEventManager : MonoBehaviour
         EventManager.StopListening<MinionLandsEvent, Vector3, float>(minionLandsEventListener);
         EventManager.StopListening<MinionJabberEvent, Vector3>(minionJabberEventListener);
         EventManager.StopListening<ExplosionEvent, Vector3>(explosionEventListener);
+        EventManager.StopListening<BallCollectEvent, Vector3>(ballCollectEventListener);
         EventManager.StopListening<BombBounceEvent, Vector3>(bombBounceEventListener);
         EventManager.StopListening<JumpEvent, Vector3>(jumpEventListener);
         EventManager.StopListening<DeathEvent, GameObject>(deathEventListener);
@@ -245,6 +252,24 @@ public class AudioEventManager : MonoBehaviour
             snd.audioSrc.clip = this.explosionAudio;
 
             snd.audioSrc.minDistance = 50f;
+            snd.audioSrc.maxDistance = 500f;
+
+            snd.audioSrc.Play();
+        }
+    }
+
+    void ballCollectEventHandler(Vector3 worldPos)
+    {
+        //AudioSource.PlayClipAtPoint(this.explosionAudio, worldPos, 1f);
+
+        if (eventSound3DPrefab)
+        {
+
+            EventSound3D snd = Instantiate(eventSound3DPrefab, worldPos, Quaternion.identity, null);
+
+            snd.audioSrc.clip = this.ballCollectAudio;
+
+            snd.audioSrc.minDistance = 10f;
             snd.audioSrc.maxDistance = 500f;
 
             snd.audioSrc.Play();

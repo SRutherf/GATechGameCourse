@@ -15,7 +15,7 @@ namespace CS4455.Utility
 
 
         [SerializeField] private string targetUnityVersion = "2020.3.34f1";
-        [SerializeField] private string assignmentCode = "m1";
+        [SerializeField] private string assignmentCode = "m3";
         [SerializeField] private Text guiText;
         [SerializeField] private string lastName;
         [SerializeField] private string firstInitial;
